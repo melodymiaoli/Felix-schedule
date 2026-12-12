@@ -426,7 +426,7 @@ $('#formBox').addEventListener('click',e=>{if(e.target.id==='f-cancel'){$('#form
 $('#savePar').onclick=async()=>{const n=[$('#p1').value.trim()||'Melody',$('#p2').value.trim()||'Jay'];if(!db)return;try{await db.doc('settings/main').set({parents:n})}catch(err){$('#banner').textContent='Could not save names'}};
 
 function offerSeed(){
- const b=$('#banner');b.textContent='The shared schedule is empty. ';
+ const b=$('#banner');if(b.querySelector('button'))return;b.textContent='The shared schedule is empty. ';
  const btn=document.createElement('button');btn.className='primary';btn.textContent="Load Felix's current schedule";
  btn.onclick=async()=>{btn.disabled=true;btn.textContent='Loading…';try{const seed=await fetch('seed.json').then(r=>r.json());for(const [id,o] of Object.entries(seed.activities))await db.doc('activities/'+id).set(o);await db.doc('settings/main').set(seed.settings);b.textContent=''}catch(err){b.textContent='Could not load: '+(err.message||err)}};
  b.append(btn);
@@ -465,7 +465,7 @@ const timer=setTimeout(()=>{if(!ready)$('#banner').textContent='Still connecting
 (async()=>{
  db=await window.famReady;
  if(!db){clearTimeout(timer);$('#banner').textContent='The app is not connected to its database yet — see SETUP.md. The school calendar is shown below.';return}
- db.collection('activities').onSnapshot(sn=>{acts=sn.docs.map(d=>({id:d.id,...d.data()}));ready=true;clearTimeout(timer);$('#banner').textContent='';if(!acts.length&&!sn.fromCache)offerSeed();render()},err=>{$('#banner').textContent='Could not load activities: '+(err.message||err)});
+ db.collection('activities').onSnapshot(sn=>{acts=sn.docs.map(d=>({id:d.id,...d.data()}));ready=true;clearTimeout(timer);$('#banner').textContent='';if(!acts.length){if(!sn.fromCache)offerSeed();else setTimeout(()=>{if(!acts.length&&!$('#banner button'))offerSeed()},4000)}render()},err=>{$('#banner').textContent='Could not load activities: '+(err.message||err)});
  db.collection('plans').onSnapshot(sn=>{const o={};sn.docs.forEach(d=>o[d.id]=d.data());plans=o;if(view!=='activities')render()},()=>{});
  db.doc('settings/main').onSnapshot(sn=>{if(sn.exists){const dd=sn.data(),p=dd.parents;if(Array.isArray(p)&&p.length===2)parents=p.map(String);if(view!=='activities'||!editing)render()}},()=>{});
 })();
@@ -505,7 +505,7 @@ else{
  const enc=v=>Array.isArray(v)?v.map(x=>Array.isArray(x)?{_a:enc(x)}:enc(x)):(v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,enc(x)])):v);
  const dec=v=>Array.isArray(v)?v.map(dec):(v&&typeof v==='object'?('_a' in v&&Object.keys(v).length===1?dec(v._a):Object.fromEntries(Object.entries(v).map(([k,x])=>[k,dec(x)]))):v);
  const adapter={
-  collection:n=>({onSnapshot:(cb,er)=>F.onSnapshot(F.collection(fs,n),{includeMetadataChanges:false},s=>cb({fromCache:s.metadata.fromCache,docs:s.docs.map(d=>({id:d.id,data:()=>dec(d.data())}))}),er)}),
+  collection:n=>({onSnapshot:(cb,er)=>F.onSnapshot(F.collection(fs,n),{includeMetadataChanges:true},s=>cb({fromCache:s.metadata.fromCache,docs:s.docs.map(d=>({id:d.id,data:()=>dec(d.data())}))}),er)}),
   doc:p=>{const r=F.doc(fs,p);return{set:o=>F.setDoc(r,enc(o)),update:o=>F.updateDoc(r,enc(o)),delete:()=>F.deleteDoc(r),onSnapshot:(cb,er)=>F.onSnapshot(r,s=>cb({exists:s.exists(),data:()=>dec(s.data())}),er)}}
  };
  let resolved=false;
