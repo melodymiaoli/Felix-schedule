@@ -1,0 +1,186 @@
+{
+ "activities": {
+  "baseball": {
+   "cap": null,
+   "color": "#ff5a3c",
+   "dates": [
+    "2027-05-12",
+    "2027-05-19",
+    "2027-05-26",
+    "2027-06-02",
+    "2027-06-07",
+    "2027-06-09",
+    "2027-06-14",
+    "2027-06-16",
+    "2027-06-21",
+    "2027-06-23",
+    "2027-06-28",
+    "2027-06-30",
+    "2027-07-05",
+    "2027-07-07",
+    "2027-07-12",
+    "2027-07-14",
+    "2027-07-19",
+    "2027-07-21"
+   ],
+   "days": [],
+   "end": "18:15",
+   "fees": [
+    [
+     "2027-05-12",
+     77.25,
+     true
+    ]
+   ],
+   "name": "Baseball 101",
+   "note": "75-min practice between 5:00–8:00 PM; start time set by coach (5:15/5:30/6:15/6:30). Paid.",
+   "perSession": 0,
+   "place": "Pioneer Park baseball field",
+   "ranges": [],
+   "schoolOnly": false,
+   "skip": [],
+   "start": "17:00"
+  },
+  "einstein": {
+   "cap": 750,
+   "color": "#7b4fd6",
+   "dates": [],
+   "days": [
+    1,
+    3,
+    5
+   ],
+   "end": "18:00",
+   "fees": [],
+   "name": "Violin / piano – Einstein School",
+   "note": "$53 per afterschool day, capped at $750/month",
+   "perSession": 53,
+   "place": "Einstein School",
+   "ranges": [
+    [
+     "2027-01-04",
+     "2027-06-09"
+    ],
+    [
+     "2027-09-01",
+     "2027-12-17"
+    ]
+   ],
+   "schoolOnly": true,
+   "skip": [],
+   "start": "15:00"
+  },
+  "growth-chess": {
+   "cap": null,
+   "color": "#2e9e6b",
+   "dates": [],
+   "days": [
+    2,
+    4
+   ],
+   "end": "15:40",
+   "fees": [],
+   "name": "Growth Chess Club",
+   "noDrop": true,
+   "note": "Estimate: full-year Tue+Thu $855 ÷ 63 sessions. Confirm mid-year price with Growth Chess.",
+   "perSession": 13.57,
+   "place": "Pope Farm, LGI room",
+   "ranges": [
+    [
+     "2027-01-05",
+     "2027-06-03"
+    ]
+   ],
+   "schoolOnly": true,
+   "skip": [
+    "2027-02-16",
+    "2027-03-11",
+    "2027-03-16"
+   ],
+   "start": "14:40"
+  },
+  "mcls-chess": {
+   "cap": null,
+   "color": "#e8a400",
+   "dates": [
+    "2027-01-24",
+    "2027-01-31",
+    "2027-02-14",
+    "2027-02-28",
+    "2027-03-07",
+    "2027-03-14",
+    "2027-04-04",
+    "2027-04-11",
+    "2027-04-25"
+   ],
+   "days": [],
+   "end": "12:45",
+   "fees": [
+    [
+     "2027-01-24",
+     190,
+     true
+    ]
+   ],
+   "name": "MCLS chess class",
+   "note": "Spring session, coach Alex Betaneli – paid",
+   "perSession": 0,
+   "place": "UW Van Vleck Hall, B3",
+   "ranges": [],
+   "schoolOnly": false,
+   "skip": [],
+   "start": "11:45"
+  },
+  "swim": {
+   "cap": null,
+   "color": "#1aa3d9",
+   "dates": [],
+   "days": [
+    0
+   ],
+   "end": "11:00",
+   "fees": [
+    [
+     "2027-01-03",
+     340,
+     true
+    ],
+    [
+     "2027-04-04",
+     340,
+     false
+    ],
+    [
+     "2027-06-06",
+     340,
+     false
+    ],
+    [
+     "2027-09-05",
+     340,
+     false
+    ]
+   ],
+   "name": "Swimming Level 3",
+   "note": "$340 per seasonal session; spring/summer start dates assumed",
+   "oneDriver": true,
+   "perSession": 0,
+   "place": "MAC (Syn Creative)",
+   "ranges": [
+    [
+     "2027-01-03",
+     "2027-12-26"
+    ]
+   ],
+   "schoolOnly": false,
+   "skip": [],
+   "start": "10:00"
+  }
+ },
+ "settings": {
+  "parents": [
+   "Melody",
+   "Jay"
+  ]
+ }
+}

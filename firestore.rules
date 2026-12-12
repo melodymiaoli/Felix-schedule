@@ -1,0 +1,13 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Only the two family accounts can read or change anything.
+    function family() {
+      return request.auth != null
+        && request.auth.token.email.lower() in ['miaoli_99@icloud.com', 'jssong2012@gmail.com'];
+    }
+    match /{document=**} {
+      allow read, write: if family();
+    }
+  }
+}

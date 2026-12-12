@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Felix&#39;s schedule</title>
+<meta name="theme-color" content="#2b59c3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Felix">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<script>window.famReady=new Promise(r=>window.famResolve=r)</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10173a);--ink:light-dark(#141a33,#eef1ff);--soft:light-dark(#5a6283,#aab2d8);--line:light-dark(#e4e7f2,#26305e);--edge:light-dark(#aab3d4,#55639e);--card:light-dark(#f6f7fc,#18214d);--blue:#2b59c3;--sun:#ffd23f;--coral:#ff5a3c;--off:light-dark(#fff4f1,#3a1f2a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,"Nunito Sans",sans-serif;font-weight:600;line-height:1.05;margin:0}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:1.5px solid var(--edge);background:var(--bg);color:var(--ink);padding:0 14px;font-weight:700}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.band{padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--blue);color:#fff;padding-block:calc(22px + env(safe-area-inset-top,0px)) 0}
+header h1{font-size:clamp(34px,5vw,52px)}
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between}
+.range{font-size:18px;opacity:.9;margin-top:6px}
+.nav{display:flex;gap:8px;flex-wrap:wrap}
+.nav button{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35);color:#fff}
+.nav input{min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;padding:0 10px;color-scheme:dark}
+.tabs{display:flex;gap:4px;margin-top:20px;overflow-x:auto}
+.tabs a{flex:none;color:#fff;text-decoration:none;padding:12px 18px;border-radius:14px 14px 0 0;font-weight:800}
+.tabs a[aria-current]{background:var(--bg);color:var(--ink)}
+.av{width:26px;height:26px;border-radius:50%;object-fit:cover;flex:none;display:inline-grid;place-items:center;background:var(--sun);color:#141a33;font-size:12px;font-weight:800;margin-inline-end:6px;vertical-align:middle}
+.hav{width:56px;height:56px;border:3px solid #fff;margin:0}
+.ttl{display:flex;align-items:center;gap:12px}
+.who{display:inline-flex;align-items:center;font-size:14px;font-weight:800;color:var(--soft)}
+.row button{display:inline-flex;align-items:center}
+.banner{background:var(--sun);color:#141a33;padding:10px 16px;border-radius:12px;margin:16px 0 0;font-weight:600}
+.banner:empty{display:none}
+</style>
+<header class="band">
+ <div class="wrap">
+  <div class="top">
+   <div class="ttl"><span id="hav"></span><div><h1 id="title">Felix's week</h1><div class="range" id="range"></div></div></div>
+   <div class="nav" id="nav">
+    <button id="prev" aria-label="Previous">‹ Prev</button>
+    <button id="today">Today</button>
+    <button id="next" aria-label="Next">Next ›</button>
+    <input type="date" id="jump" aria-label="Jump to date">
+   </div>
+  </div>
+  <nav class="tabs" id="tabs">
+   <a href="#week">Week</a><a href="#month">Month</a><a href="#costs">Costs</a><a href="#activities">Activities</a>
+  </nav>
+ </div>
+</header>
+
+<style>
+main{padding-block:20px 48px}
+.wk{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px;align-items:start}
+.wlist{display:grid;gap:8px}
+.wl{text-align:start;display:grid;gap:4px;padding:10px 12px;border-radius:14px;background:var(--card);border:2px solid transparent;font-weight:400;min-height:0}
+.wl.on{border-color:var(--blue);background:light-dark(#e8eeff,#1f2d6b)}
+.wl.off{background:var(--off)}
+.wl .h{display:flex;justify-content:space-between;gap:8px;font-weight:800;font-size:17px}
+.wl .h small{font-size:13px;color:var(--soft);font-weight:600}
+.wl .ln{display:flex;gap:6px;align-items:center;font-size:14px;line-height:1.3}
+.wl .ln .dot{width:9px;height:9px}
+.need{color:var(--coral);font-size:12px;font-weight:800}
+.strip{display:none;gap:5px;margin-bottom:12px}
+.strip button{flex:1 1 0;min-height:62px;display:grid;place-items:center;gap:2px;padding:6px 2px;border-radius:14px;line-height:1.1;font-size:13px}
+.strip button b{font-size:19px;font-family:Fredoka,sans-serif;font-weight:600}
+.strip button.off{background:var(--off)}
+.strip button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.strip .dts{display:flex;gap:2px;min-height:6px}.strip .dts i{width:6px;height:6px;border-radius:50%}
+.strip button.td:not(.on){border-color:var(--sun);border-width:3px}
+#week .day{min-height:200px}
+@media(min-width:700px){.wk>div:last-child{position:sticky;top:12px}}
+.swipe{font-size:13px;color:var(--soft);text-align:center;margin-top:8px;display:none}
+@media(max-width:699px){.strip{display:flex}.wk{grid-template-columns:minmax(0,1fr)}.wlist{display:none}.swipe{display:block}}
+@media(horizontal-viewport-segments:2){.wk{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:calc(env(viewport-segment-left 1 0,0px) - env(viewport-segment-right 0 0,0px) + 24px)}}
+@media(max-width:699px){
+ header{padding-block:calc(12px + env(safe-area-inset-top,0px)) 12px}
+ header h1{font-size:28px}.range{font-size:15px;margin-top:2px}
+ .top{align-items:center}
+ .nav{gap:6px}.nav button{min-height:40px;padding:0 12px}.nav input{display:none}
+ .tabs{position:fixed;inset-inline:0;bottom:0;margin:0;z-index:5;background:var(--blue);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));gap:4px;box-shadow:0 -2px 12px rgba(0,0,0,.18)}
+ .tabs a{flex:1 1 0;text-align:center;border-radius:12px;padding:11px 2px;font-size:15px}
+ main{padding-block:12px calc(96px + env(safe-area-inset-bottom,0px))}
+ main .sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.4fr);gap:6px;margin-bottom:12px}.sum b{font-size:20px}.sum span{font-size:12px;line-height:1.2;display:block}
+ .it .row button{flex:1 1 auto}
+}
+.day{background:var(--card);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.day.off{background:var(--off)}
+.day.today{box-shadow:0 0 0 3px var(--sun)}
+.dh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.dh h3{font-size:22px}.dh span{color:var(--soft);font-size:14px}
+.chip{display:inline-block;font-size:13px;font-weight:800;border-radius:999px;padding:3px 10px;background:var(--line)}
+.chip.hol{background:var(--sun);color:#141a33}
+.chip.ev{background:light-dark(#dfe8ff,#24357a)}
+.chip.closed{background:var(--coral);color:#fff}
+.it{background:var(--bg);border-radius:14px;padding:10px;display:grid;gap:6px}
+.it.skip{opacity:.5}.it.skip .nm{text-decoration:line-through}
+.tm{font-size:14px;font-weight:800;display:flex;align-items:center;gap:6px}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.nm{font-weight:800;line-height:1.25}
+.pl{font-size:14px;color:var(--soft)}
+.warn{font-size:13px;font-weight:800;color:var(--coral)}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.row button{min-height:36px;font-size:13px;padding:0 10px;border-radius:10px;background:var(--bg)}
+.row button.set{background:var(--blue);color:#fff;border-color:var(--blue)}
+button.primary,.row button.primary{background:var(--blue);color:#fff;border-color:var(--blue);font-size:16px;min-height:44px;padding:0 18px;font-weight:800}
+.cost{font-size:13px;font-weight:800;color:var(--soft);margin-inline-start:auto}
+.empty{color:var(--soft);font-size:14px}
+.sum{display:flex;flex-wrap:wrap;gap:12px 32px;margin-bottom:18px}
+.sum b{font-family:Fredoka,sans-serif;font-size:30px;display:block;line-height:1.1}
+.sum span{color:var(--soft);font-size:14px}
+</style>
+<main class="band"><div class="wrap">
+ <div class="banner" id="banner"></div>
+ <section id="v-week" hidden>
+  <div class="sum" id="wsum"></div>
+  <div class="strip" id="strip"></div>
+  <div class="wk"><div class="wlist" id="wlist"></div><div><div id="week"></div><div class="swipe">Swipe left or right for the next day</div></div></div>
+ </section>
+
+<style>
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal .wd{font-size:13px;font-weight:800;color:var(--soft);text-align:center}
+.cell{background:var(--card);border:0;border-radius:12px;min-height:84px;padding:6px;text-align:start;display:flex;flex-direction:column;gap:4px;align-items:stretch}
+.cell.off{background:var(--off)}.cell.out{opacity:.35}.cell.today{box-shadow:0 0 0 3px var(--sun)}
+.cell b{font-size:15px}
+.cell .ds{display:flex;flex-wrap:wrap;gap:3px}
+.cell .ds i{width:10px;height:10px;border-radius:50%}
+.cell small{font-size:12px;line-height:1.2;color:var(--soft)}
+@media(max-width:600px){.cell{min-height:64px}.cell small{display:none}}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:14px;font-size:14px}
+.legend span{display:flex;align-items:center;gap:6px}
+</style>
+ <section id="v-month" hidden>
+  <div class="cal" id="cal"></div>
+  <div class="legend" id="legend"></div>
+ </section>
+
+<style>
+.bars{display:grid;gap:8px;margin:8px 0 28px}
+.bar{display:grid;grid-template-columns:5em minmax(0,1fr) 6.5em;gap:10px;align-items:center;font-size:15px}
+.bar .tr{height:26px;background:var(--card);border-radius:8px;overflow:hidden;display:flex}
+.bar .tr i{display:block;height:100%}
+.bar .v{text-align:end;font-weight:800}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:start;padding:10px 8px;border-bottom:1px solid var(--line)}
+td.n,th.n{text-align:end}
+</style>
+ <section id="v-costs" hidden>
+  <div class="sum" id="csum"></div>
+  <h2 style="font-size:26px">By month</h2>
+  <div class="bars" id="bars"></div>
+  <h2 style="font-size:26px">By activity</h2>
+  <div class="scroll"><table class="stack" id="ctab"><thead><tr><th>Activity</th><th class="n">Sessions</th><th class="n">Cost</th></tr></thead><tbody></tbody></table></div>
+ </section>
+
+<style>
+.acts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;margin-top:14px}
+.act{background:var(--card);border-radius:18px;padding:14px;display:grid;gap:6px;align-content:start}
+.act h3{font-size:20px;display:flex;gap:8px;align-items:center}
+.act p{margin:0;font-size:14px;color:var(--soft)}
+form{background:var(--card);border-radius:18px;padding:16px;display:grid;gap:12px;margin-top:14px}
+form .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
+label{display:grid;gap:4px;font-size:14px;font-weight:800}
+label input,label select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 10px;font-weight:400}
+.days{display:flex;flex-wrap:wrap;gap:6px}
+.days label{display:flex;align-items:center;gap:6px;background:var(--bg);border-radius:10px;padding:8px 10px;font-weight:600}
+.hint{font-size:13px;color:var(--soft);font-weight:400}
+.par{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-top:28px}
+</style>
+ <section id="v-activities" hidden>
+  <div class="row"><h2 style="font-size:26px;margin-inline-end:auto">Activities</h2><button id="ics" hidden>Add all to iCloud Calendar</button><button class="primary" id="addAct">+ Add activity</button></div>
+  <p class="hint" id="icsHelp" hidden>“Add all” saves every session plus no-school days from today through 2027; the button on each card saves just that activity. On a Mac, open Calendar, make a calendar called “Felix”, then File › Import and pick the file; on iPhone, open the file from Files or Mail and tap Add All. Calendars on the same Apple ID update everywhere. Re-export after changes — sessions keep the same IDs, so they update instead of piling up. On iPhone, the share sheet may also offer Calendar directly.</p>
+  <div id="formBox"></div>
+  <div class="acts" id="acts"></div>
+  <div class="par">
+   <span id="pav1"></span><label>Pick-up / drop-off person 1 <input id="p1" maxlength="20"></label>
+   <span id="pav2"></span><label>Pick-up / drop-off person 2 <input id="p2" maxlength="20"></label>
+   <button id="savePar">Save names</button>
+   <span class="hint" id="whoami"></span><button id="signout" hidden>Sign out</button>
+  </div>
+ </section>
+</div></main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const p2=n=>String(n).padStart(2,'0');
+const ds=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
+const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const money=n=>'$'+(Math.round(n*100)/100).toLocaleString('en-US',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
+const hm=t=>{if(!t)return'';let[h,m]=t.split(':').map(Number);const ap=h>=12?'PM':'AM';h=h%12||12;return h+(m?':'+p2(m):'')+' '+ap};
+const mins=t=>{const[h,m]=(t||'0:0').split(':').map(Number);return h*60+m};
+const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+// ---- Pope Farm / MCPASD calendar (from the school's published calendar) ----
+const CLOSED={};
+const span=(a,b,l)=>{for(let d=pd(a);ds(d)<=b;d=add(d,1))CLOSED[ds(d)]=l};
+span('2026-12-21','2027-01-01','Winter break');
+Object.assign(CLOSED,{'2027-01-18':'MLK Day','2027-01-22':'Work day','2027-01-25':'PD day','2027-02-15':'PD day','2027-03-15':'PD day','2027-04-19':'PD day','2027-05-10':'PD day','2027-05-31':'Memorial Day','2027-09-06':'Labor Day','2027-09-13':'PD day','2027-10-11':'PD day','2027-10-29':'Fall break','2027-11-01':'Fall break','2027-11-08':'PD day'});
+span('2027-03-22','2027-03-26','Spring break');span('2027-11-24','2027-11-26','November break');span('2027-12-20','2027-12-31','Winter break');
+const TERMS=[['2026-09-01','2026-12-18'],['2027-01-04','2027-06-09'],['2027-09-01','2027-12-17']];
+const EVENTS={'2027-01-04':'School resumes','2027-01-13':'PTO meeting 7:30 PM','2027-01-29':'PTO Parents Night Out','2027-02-16':'STEAM Fair','2027-03-11':'Conferences + Book Fair','2027-03-16':'Conferences + Book Fair','2027-03-17':'PTO meeting 7:30 PM','2027-04-20':'PTO Music Showcase 5 PM','2027-05-12':'PTO meeting 7:30 PM','2027-05-14':'Spring Dance & Art Showcase 5 PM','2027-05-28':'Farm Day','2027-06-03':'Hot Dog Picnic','2027-06-09':'Last day of school','2027-09-01':'First day of 1st grade'};
+const HOL={'2027-01-01':"New Year's Day",'2027-02-06':'Lunar New Year 春节','2027-02-14':"Valentine's Day",'2027-03-28':'Easter','2027-04-05':'Qingming 清明','2027-05-09':"Mother's Day",'2027-06-09':'Dragon Boat 端午','2027-06-20':"Father's Day",'2027-07-04':'Independence Day','2027-09-15':'Mid-Autumn 中秋','2027-10-23':"Felix's birthday",'2027-10-31':'Halloween','2027-11-25':'Thanksgiving','2027-12-25':'Christmas','2026-12-25':'Christmas','2026-12-31':"New Year's Eve"};
+function school(s){
+ if(CLOSED[s])return{open:false,label:CLOSED[s],closed:true};
+ const w=pd(s).getDay();if(w==0||w==6)return{open:false,label:''};
+ if(TERMS.some(([a,b])=>s>=a&&s<=b))return{open:true,label:'Pope Farm 7:45 AM–2:40 PM'};
+ return{open:false,label:s>'2027-06-09'&&s<'2027-09-01'?'Summer break':'No school',closed:true};
+}
+
+// ---- state ----
+let dl=null,db=null,acts=[],plans={},parents=['Melody','Jay'],photos={Felix:'img/felix.jpg',Melody:'img/melody.jpg',Jay:'img/jay.jpg'},ready=false;
+let cur=new Date();cur.setHours(0,0,0,0);
+if(ds(cur)<'2027-01-01')cur=pd('2027-01-04');
+let view='week',editing=null,sel=ds(cur);
+
+function occurs(a,s){
+ if(a.dates&&a.dates.length)return a.dates.includes(s);
+ if(!(a.days||[]).includes(pd(s).getDay()))return false;
+ if(!(a.ranges||[]).some(([x,y])=>s>=x&&s<=y))return false;
+ if((a.skip||[]).includes(s))return false;
+ if(a.schoolOnly&&!school(s).open)return false;
+ return true;
+}
+const key=(s,id)=>s+'__'+id;
+function itemsOn(s){
+ return acts.filter(a=>occurs(a,s)).map(a=>({a,p:plans[key(s,a.id)]||{}})).sort((x,y)=>mins(x.a.start)-mins(y.a.start));
+}
+function feePaid(a,s){const f=(a.fees||[]).filter(f=>f[0]===s);return f.length&&f.every(x=>x[2])}
+function paidUpTo(to){let p=0,d=0;for(const a of acts)for(const f of a.fees||[]){if(f[0]>to)continue;if(f[2])p+=Number(f[1]||0);else d+=Number(f[1]||0)}return{p,d}}
+function feesOn(a,s){return (a.fees||[]).filter(f=>f[0]===s).reduce((t,f)=>t+Number(f[1]||0),0)}
+function costRange(from,to){ // returns {total, per:{id:{n,c}}}
+ const per={};let total=0;const months={};
+ for(let d=pd(from);ds(d)<=to;d=add(d,1)){
+  const s=ds(d),mk=s.slice(0,7);
+  for(const a of acts){
+   const o=per[a.id]||(per[a.id]={n:0,c:0,sess:{}});
+   if(occurs(a,s)&&!(plans[key(s,a.id)]||{}).skip){o.n++;o.sess[mk]=(o.sess[mk]||0)+Number(a.perSession||0)}
+   const f=feesOn(a,s);if(f)o.c+=f;
+  }
+ }
+ for(const a of acts){const o=per[a.id];for(const mk in o.sess){const v=a.cap?Math.min(Number(a.cap),o.sess[mk]):o.sess[mk];o.c+=v}total+=o.c}
+ return{total,per};
+}
+
+// ---- rendering ----
+function avatar(n,cls){if(!n)return'';const u=photos[n];return u&&/^img\/[a-z]+\.jpg$/.test(u)?`<img class="av ${cls||''}" src="${u}" alt="">`:`<span class="av ${cls||''}">${esc(n[0].toUpperCase())}</span>`}
+function setRange(t){$('#range').textContent=t}
+function dayData(d,td){
+ const s=ds(d),sc=school(s),its=itemsOn(s);let sessions=0,unassigned=0,clashes=0;
+ let chips='';
+ if(HOL[s])chips+=`<span class="chip hol">${esc(HOL[s])}</span> `;
+ if(EVENTS[s])chips+=`<span class="chip ev">${esc(EVENTS[s])}</span> `;
+ if(sc.closed&&sc.label)chips+=`<span class="chip closed">No school · ${esc(sc.label)}</span>`;
+ let body='',lines='';
+ if(sc.open){body+=`<div class="it"><div class="tm"><i class="dot" style="background:var(--blue)"></i>7:45 AM – 2:40 PM</div><div class="nm">School</div><div class="pl">Pope Farm Elementary · Kindergarten</div></div>`;lines+=`<span class="ln"><i class="dot" style="background:var(--blue)"></i>7:45 AM School</span>`}
+ let lastEnd=sc.open?mins('14:40'):-1,lastName='school';
+ for(const {a,p} of its){
+  const st=mins(a.start),skip=!!p.skip;
+  let warn='';
+  if(!skip&&st<lastEnd){warn=`<div class="warn">Overlaps with ${esc(lastName)}</div>`;clashes++}
+  if(!skip){sessions++;if(a.oneDriver?!p.drop:((!a.noDrop&&!p.drop)||!p.pick))unassigned++;if(mins(a.end)>lastEnd){lastEnd=mins(a.end);lastName=a.name}
+   lines+=`<span class="ln"><i class="dot" style="background:${esc(a.color||'#888')}"></i>${hm(a.start)} ${esc(a.name)}${warn?' <span class="need">overlap</span>':''}</span>`}
+  const fee=feesOn(a,s),c=(Number(a.perSession)||0)+fee;
+  const btn=(k,lab)=>{const v=p[k]||'';return `<button data-k="${k}" data-s="${s}" data-id="${esc(a.id)}" class="${v?'set':''}">${avatar(v)}${lab}: ${esc(v||'—')}</button>`};
+  body+=`<div class="it${skip?' skip':''}"><div class="tm"><i class="dot" style="background:${esc(a.color||'#888')}"></i>${hm(a.start)} – ${hm(a.end)}${c?`<span class="cost">${money(c)}${fee?(feePaid(a,s)?' fee · paid':' fee · due'):''}</span>`:''}</div>
+  <div class="nm">${esc(a.name)}</div><div class="row"><span class="who">${avatar(a.who||'Felix')}${esc(a.who||'Felix')}</span>${a.place?`<span class="pl">· ${esc(a.place)}</span>`:''}</div>${warn}
+  ${p.note?`<div class="pl">Note: ${esc(p.note)}</div>`:''}
+  <div class="row">${skip?'':a.oneDriver?btn('drop','Takes & stays'):(a.noDrop?'<span class="who">No drop-off · starts at school</span>':btn('drop','Drop-off'))+btn('pick','Pick-up')}<button data-k="skip" data-s="${s}" data-id="${esc(a.id)}">${skip?'Restore':'Skip'}</button><button data-k="note" data-s="${s}" data-id="${esc(a.id)}">Note</button></div></div>`;
+ }
+ if(!body)body=`<div class="empty">${sc.closed||d.getDay()%6==0?'Free day':'Nothing after school'}</div>`;
+ const card=`<div class="day${sc.closed?' off':''}${s===td?' today':''}"><div class="dh"><h3>${WD[d.getDay()]} ${d.getDate()}</h3><span>${MN[d.getMonth()]}</span></div>${chips?`<div>${chips}</div>`:''}${body}</div>`;
+ const on=s===sel;
+ const row=`<button class="wl${sc.closed?' off':''}${on?' on':''}" data-sel="${s}" aria-pressed="${on}"><span class="h"><span>${WD[d.getDay()]} ${d.getDate()}${s===td?' · today':''}</span><small>${esc(HOL[s]||EVENTS[s]||(sc.closed?sc.label:''))}</small></span>${lines||'<span class="ln" style="color:var(--soft)">Free</span>'}${unassigned?`<span class="need">${unassigned} need a driver</span>`:''}</button>`;
+ const pill=`<button class="${sc.closed?'off ':''}${on?'on ':''}${s===td?'td':''}" data-sel="${s}" aria-pressed="${on}"><span>${WD[d.getDay()]}</span><b>${d.getDate()}</b><span class="dts">${its.filter(x=>!x.p.skip).map(x=>`<i style="background:${on?'#fff':esc(x.a.color||'#888')}"></i>`).join('')}</span></button>`;
+ return{card,row,pill,sessions,unassigned,clashes};
+}
+function renderWeek(){
+ const mon=add(cur,-((cur.getDay()+6)%7)),sun=add(mon,6),td=ds(new Date());
+ if(!sel||sel<ds(mon)||sel>ds(sun))sel=(td>=ds(mon)&&td<=ds(sun))?td:ds(mon);
+ $('#title').textContent="Felix's week";
+ setRange(`${MN[mon.getMonth()].slice(0,3)} ${mon.getDate()} – ${MN[sun.getMonth()].slice(0,3)} ${sun.getDate()}, ${sun.getFullYear()}`);
+ let rows='',pills='',card='',sessions=0,unassigned=0,clashes=0;
+ for(let i=0;i<7;i++){
+  const d=add(mon,i),x=dayData(d,td);
+  rows+=x.row;pills+=x.pill;sessions+=x.sessions;unassigned+=x.unassigned;clashes+=x.clashes;
+  if(ds(d)===sel)card=x.card;
+ }
+ $('#wlist').innerHTML=rows;$('#strip').innerHTML=pills;$('#week').innerHTML=card;
+ const c=costRange(ds(mon),ds(sun));
+ $('#wsum').innerHTML=ready?`<div><b>${sessions}</b><span>activities</span></div><div><b style="color:${unassigned?'var(--coral)':'inherit'}">${unassigned}</b><span>need a driver</span></div><div><b style="color:${clashes?'var(--coral)':'inherit'}">${clashes}</b><span>overlaps</span></div><div><b>${money(c.total)}</b><span>this week</span></div>`:'';
+}
+function moveSel(n){const d=add(pd(sel),n);sel=ds(d);cur=d;render()}
+function renderMonth(){
+ const y=cur.getFullYear(),m=cur.getMonth(),first=new Date(y,m,1),start=add(first,-((first.getDay()+6)%7)),td=ds(new Date());
+ $('#title').textContent=`${MN[m]} ${y}`;setRange('Tap a day to open its week');
+ let h=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(w=>`<div class="wd">${w}</div>`).join('');
+ for(let i=0;i<42;i++){
+  const d=add(start,i),s=ds(d),sc=school(s),its=itemsOn(s).filter(x=>!x.p.skip);
+  if(i>=35&&d.getMonth()!==m)break;
+  const lab=HOL[s]||EVENTS[s]||(sc.closed?sc.label:'');
+  h+=`<button class="cell${sc.closed?' off':''}${d.getMonth()!==m?' out':''}${s===td?' today':''}" data-go="${s}"><b>${d.getDate()}</b><span class="ds">${its.map(x=>`<i style="background:${esc(x.a.color||'#888')}"></i>`).join('')}</span>${lab?`<small>${esc(lab)}</small>`:''}</button>`;
+ }
+ $('#cal').innerHTML=h;
+ $('#legend').innerHTML=acts.map(a=>`<span><i class="dot" style="background:${esc(a.color||'#888')}"></i>${esc(a.name)}</span>`).join('')+`<span><i class="dot" style="background:var(--coral)"></i>Pink days: no school</span>`;
+}
+function renderCosts(){
+ const y=cur.getFullYear();$('#title').textContent=`${y} costs`;setRange('Fees, per-session costs and monthly caps');
+ const yr=costRange(`${y}-01-01`,`${y}-12-31`);const ms=[];
+ for(let m=0;m<12;m++){const last=new Date(y,m+1,0).getDate();ms.push(costRange(`${y}-${p2(m+1)}-01`,`${y}-${p2(m+1)}-${p2(last)}`))}
+ const max=Math.max(1,...ms.map(x=>x.total));
+ const big=ms.reduce((b,x,i)=>x.total>ms[b].total?i:b,0);
+ const pf=paidUpTo(`${y}-12-31`);
+ $('#csum').innerHTML=`<div><b>${money(yr.total)}</b><span>total for ${y}</span></div><div><b>${money(pf.p)}</b><span>fees already paid</span></div><div><b style="color:${pf.d?'var(--coral)':'inherit'}">${money(pf.d)}</b><span>fees still due</span></div><div><b>${money(yr.total/12)}</b><span>average a month</span></div><div><b>${MN[big]}</b><span>priciest month · ${money(ms[big].total)}</span></div>`;
+ $('#bars').innerHTML=ms.map((x,i)=>`<div class="bar"><span>${MN[i].slice(0,3)}</span><div class="tr">${acts.map(a=>{const v=x.per[a.id]?.c||0;return v?`<i title="${esc(a.name)}: ${money(v)}" style="width:${v/max*100}%;background:${esc(a.color||'#888')}"></i>`:''}).join('')}</div><span class="v">${money(x.total)}</span></div>`).join('');
+ $('#ctab tbody').innerHTML=acts.map(a=>({a,o:yr.per[a.id]||{n:0,c:0}})).sort((p,q)=>q.o.c-p.o.c).map(({a,o})=>`<tr><td><span class="row"><i class="dot" style="background:${esc(a.color||'#888')}"></i>${esc(a.name)}</span></td><td class="n">${o.n}</td><td class="n">${money(o.c)}</td></tr>`).join('');
+}
+const dayNames=a=>a.dates&&a.dates.length?`${a.dates.length} dates`:(a.days||[]).map(d=>WD[d]).join(', ');
+function renderActs(){
+ $('#title').textContent='Activities';setRange('Edit what repeats — every parent sees the same list');
+ $('#acts').innerHTML=acts.length?acts.map(a=>`<div class="act"><h3><i class="dot" style="background:${esc(a.color||'#888')}"></i>${esc(a.name)}</h3>
+ <p>${esc(dayNames(a))} · ${hm(a.start)}–${hm(a.end)}${a.place?' · '+esc(a.place):''}</p>
+ <p>${a.perSession?money(Number(a.perSession))+' a session':''}${a.cap?` · capped ${money(Number(a.cap))}/month`:''}</p>${(a.fees||[]).length?`<div class="row">${(a.fees||[]).map((f,i)=>`<button data-fee="${esc(a.id)}" data-i="${i}" class="${f[2]?'set':''}" title="Tap to switch paid / due">${money(Number(f[1]))} · ${esc(f[0].slice(5).replace('-','/'))} · ${f[2]?'Paid':'Due'}</button>`).join('')}</div>`:''}
+ ${a.note?`<p>${esc(a.note)}</p>`:''}<div class="row"><button data-edit="${esc(a.id)}">Edit</button><button class="icsOne" data-ics="${esc(a.id)}" ${dl?'':'hidden'}>Add to iCloud Calendar</button></div></div>`).join(''):`<p class="empty">No activities yet. Add the first one above.</p>`;
+ $('#p1').value=parents[0];$('#p2').value=parents[1];$('#pav1').innerHTML=avatar(parents[0],'hav');$('#pav2').innerHTML=avatar(parents[1],'hav');
+}
+function formHtml(a){
+ const v=k=>esc(a[k]??'');
+ return `<form id="af"><h3 style="font-size:22px">${a.id?'Edit activity':'New activity'}</h3>
+ <div class="g"><label>Name<input id="f-name" required value="${v('name')}"></label><label>Place<input id="f-place" value="${v('place')}"></label><label>Participant<input id="f-who" value="${esc(a.who||'Felix')}"></label>
+ <label>Starts<input type="time" id="f-start" required value="${v('start')}"></label><label>Ends<input type="time" id="f-end" required value="${v('end')}"></label>
+ <label>Colour<input type="color" id="f-color" value="${esc(a.color||'#2b59c3')}"></label></div>
+ <div><div style="font-size:14px;font-weight:800;margin-bottom:6px">Repeats on</div><div class="days">${WD.map((w,i)=>`<label><input type="checkbox" class="f-day" value="${i}" ${(a.days||[]).includes(i)?'checked':''}>${w}</label>`).join('')}</div></div>
+ <div class="g"><label>From<input type="date" id="f-from" value="${esc((a.ranges||[])[0]?.[0]||'')}"></label><label>Until<input type="date" id="f-to" value="${esc((a.ranges||[])[0]?.[1]||'')}"></label>
+ <label>Second stretch from<input type="date" id="f-from2" value="${esc((a.ranges||[])[1]?.[0]||'')}"></label><label>Second stretch until<input type="date" id="f-to2" value="${esc((a.ranges||[])[1]?.[1]||'')}"></label></div>
+ <div class="days"><label><input type="checkbox" id="f-school" ${a.schoolOnly?'checked':''}>Only on school days</label><label><input type="checkbox" id="f-nodrop" ${a.noDrop?'checked':''}>No drop-off needed</label><label><input type="checkbox" id="f-one" ${a.oneDriver?'checked':''}>One parent takes him and stays</label></div>
+ <label>Exact dates instead <span class="hint">Comma-separated, e.g. 2027-01-24, 2027-01-31. Overrides the repeat days.</span><input id="f-dates" value="${esc((a.dates||[]).join(', '))}"></label>
+ <label>Skip dates <span class="hint">Comma-separated</span><input id="f-skip" value="${esc((a.skip||[]).join(', '))}"></label>
+ <div class="g"><label>Cost per session ($)<input type="number" step="0.01" min="0" id="f-per" value="${v('perSession')}"></label><label>Monthly cap ($)<input type="number" step="0.01" min="0" id="f-cap" value="${v('cap')}"></label></div>
+ <label>One-time fees <span class="hint">date = amount, add “paid” if paid, e.g. 2027-01-03 = 340 paid</span><input id="f-fees" value="${esc((a.fees||[]).map(f=>f[0]+' = '+f[1]+(f[2]?' paid':'')).join(', '))}"></label>
+ <label>Note<input id="f-note" value="${v('note')}"></label>
+ <div class="row"><button type="submit" class="primary">Save</button><button type="button" id="f-cancel">Cancel</button>${a.id?`<button type="button" id="f-del" style="margin-inline-start:auto">Delete</button>`:''}<span class="hint" id="f-msg"></span></div></form>`;
+}
+const list=s=>s.split(',').map(x=>x.trim()).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x));
+function openForm(a){editing=a;$('#formBox').innerHTML=formHtml(a);$('#f-name').focus()}
+async function saveForm(e){
+ e.preventDefault();if(!db){$('#f-msg').textContent='Not connected — sign in to save.';return}
+ const r=[[$('#f-from').value,$('#f-to').value],[$('#f-from2').value,$('#f-to2').value]].filter(x=>x[0]&&x[1]);
+ const o={who:$('#f-who').value.trim()||'Felix',name:$('#f-name').value.trim(),place:$('#f-place').value.trim(),start:$('#f-start').value,end:$('#f-end').value,color:$('#f-color').value,
+  days:[...document.querySelectorAll('.f-day:checked')].map(x=>+x.value),ranges:r,schoolOnly:$('#f-school').checked,noDrop:$('#f-nodrop').checked,oneDriver:$('#f-one').checked,
+  dates:list($('#f-dates').value),skip:list($('#f-skip').value),perSession:Number($('#f-per').value)||0,cap:Number($('#f-cap').value)||null,
+  fees:$('#f-fees').value.split(',').map(x=>x.split('=').map(y=>y.trim())).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x[0])&&x[1]).map(x=>[x[0],parseFloat(x[1]),/paid/i.test(x[1])]),note:$('#f-note').value.trim()};
+ if(!o.dates.length&&(!o.days.length||!r.length)){$('#f-msg').textContent='Pick repeat days and a date range, or enter exact dates.';return}
+ const id=editing.id||o.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,30)+'-'+Date.now().toString(36);
+ try{await db.doc('activities/'+id).set(o);$('#formBox').innerHTML='';editing=null}catch(err){$('#f-msg').textContent='Could not save: '+(err.message||err)}
+}
+let delArm=false;
+async function delAct(){
+ if(!delArm){delArm=true;$('#f-del').textContent='Tap again to delete';setTimeout(()=>{delArm=false;const b=$('#f-del');if(b)b.textContent='Delete'},4000);return}
+ try{await db.doc('activities/'+editing.id).delete();$('#formBox').innerHTML='';editing=null}catch(err){$('#f-msg').textContent='Could not delete: '+(err.message||err)}
+}
+async function setPlan(s,id,patch){
+ if(!db){$('#banner').textContent='Not connected — sign in to save changes.';return}
+ const k=key(s,id),next={...(plans[k]||{}),...patch};
+ plans[k]=next;render();
+ try{await db.doc('plans/'+k).set(next)}catch(err){$('#banner').textContent='Could not save: '+(err.message||err)}
+}
+function noteFor(s,id){
+ const box=document.createElement('div');box.className='row';
+ const inp=document.createElement('input');inp.value=(plans[key(s,id)]||{}).note||'';inp.placeholder='e.g. Grandpa picks up';inp.style.cssText='min-height:40px;border-radius:10px;border:1px solid var(--line);padding:0 10px;flex:1';
+ const ok=document.createElement('button');ok.textContent='Save note';ok.onclick=()=>setPlan(s,id,{note:inp.value.trim()});
+ box.append(inp,ok);return box;
+}
+function render(){
+ $('#hav').innerHTML=avatar('Felix','hav');
+ for(const v of ['week','month','costs','activities'])$('#v-'+v).hidden=v!==view;
+ document.querySelectorAll('#tabs a').forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+view));
+ $('#nav').style.visibility=view==='activities'?'hidden':'visible';
+ ({week:renderWeek,month:renderMonth,costs:renderCosts,activities:renderActs})[view]();
+}
+function route(){const h=location.hash.slice(1);view=['week','month','costs','activities'].includes(h)?h:'week';render()}
+window.addEventListener('hashchange',route);
+const step=n=>{if(view==='week'){cur=add(cur,7*n);sel=ds(add(pd(sel),7*n))}else if(view==='month')cur=new Date(cur.getFullYear(),cur.getMonth()+n,1);else cur=new Date(cur.getFullYear()+n,0,1);render()};
+$('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
+$('#today').onclick=()=>{cur=new Date();cur.setHours(0,0,0,0);sel=ds(cur);render()};
+$('#jump').onchange=e=>{if(e.target.value){cur=pd(e.target.value);sel=e.target.value;if(view!=='week')location.hash='#week';render()}};
+const pick=e=>{const b=e.target.closest('[data-sel]');if(!b)return;sel=b.dataset.sel;render();if(matchMedia('(max-width:699px)').matches)$('#week').scrollIntoView({block:'nearest'})};
+$('#wlist').onclick=pick;$('#strip').onclick=pick;
+let tx=null,ty=null;
+$('#week').addEventListener('touchstart',e=>{const t=e.touches[0];tx=t.clientX;ty=t.clientY},{passive:true});
+$('#week').addEventListener('touchend',e=>{if(tx==null)return;const t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;tx=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)moveSel(dx<0?1:-1)},{passive:true});
+document.addEventListener('keydown',e=>{if(view!=='week'||e.target.closest('input,textarea,select'))return;if(e.key==='ArrowRight')moveSel(1);if(e.key==='ArrowLeft')moveSel(-1)});
+$('#week').onclick=e=>{
+ const b=e.target.closest('button[data-k]');if(!b)return;const{k,s,id}=b.dataset,p=plans[key(s,id)]||{};
+ if(k==='skip')setPlan(s,id,{skip:!p.skip});
+ else if(k==='note'){const it=b.closest('.it');const ex=it.querySelector('.noteed');if(ex){ex.remove();return}const n=noteFor(s,id);n.classList.add('noteed');it.append(n);n.querySelector('input').focus()}
+ else{const opts=['',...parents],i=opts.indexOf(p[k]||'');setPlan(s,id,{[k]:opts[(i+1)%opts.length]})}
+};
+$('#cal').onclick=e=>{const b=e.target.closest('[data-go]');if(b){cur=pd(b.dataset.go);sel=b.dataset.go;location.hash='#week'}};
+$('#acts').onclick=e=>{const ib=e.target.closest('[data-ics]');if(ib){saveIcs(ib.dataset.ics);return}const fb=e.target.closest('[data-fee]');if(fb){const a=acts.find(x=>x.id===fb.dataset.fee);if(!a||!db)return;const fees=(a.fees||[]).map(f=>[...f]);const i=+fb.dataset.i;fees[i][2]=!fees[i][2];a.fees=fees;render();db.doc('activities/'+a.id).update({fees}).catch(err=>{$('#banner').textContent='Could not save: '+(err.message||err)});return}const b=e.target.closest('[data-edit]');if(b)openForm(acts.find(a=>a.id===b.dataset.edit)||{})};
+$('#addAct').onclick=()=>openForm({});
+$('#formBox').addEventListener('submit',saveForm);
+$('#formBox').addEventListener('click',e=>{if(e.target.id==='f-cancel'){$('#formBox').innerHTML='';editing=null}if(e.target.id==='f-del')delAct()});
+$('#savePar').onclick=async()=>{const n=[$('#p1').value.trim()||'Melody',$('#p2').value.trim()||'Jay'];if(!db)return;try{await db.doc('settings/main').set({parents:n})}catch(err){$('#banner').textContent='Could not save names'}};
+
+function offerSeed(){
+ const b=$('#banner');b.textContent='The shared schedule is empty. ';
+ const btn=document.createElement('button');btn.className='primary';btn.textContent="Load Felix's current schedule";
+ btn.onclick=async()=>{btn.disabled=true;btn.textContent='Loading…';try{const seed=await fetch('seed.json').then(r=>r.json());for(const [id,o] of Object.entries(seed.activities))await db.doc('activities/'+id).set(o);await db.doc('settings/main').set(seed.settings);b.textContent=''}catch(err){b.textContent='Could not load: '+(err.message||err)}};
+ b.append(btn);
+}
+function buildIcs(only){
+ const t=x=>x.replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n');
+ const stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+ const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Felix schedule//EN','CALSCALE:GREGORIAN','X-WR-CALNAME:Felix'];
+ const fold=s=>{const o=[];while(s.length>73){o.push(s.slice(0,73));s=' '+s.slice(73)}o.push(s);return o.join('\r\n')};
+ let from=ds(new Date());if(from<'2027-01-01')from='2027-01-01';
+ for(let d=pd(from);ds(d)<='2027-12-31';d=add(d,1)){
+  const s=ds(d),c=s.replace(/-/g,''),sc=school(s);
+  if(!only&&sc.closed&&sc.label&&sc.label!=='Summer break'){L.push('BEGIN:VEVENT','UID:closed-'+c+'@felix','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+c,'DTEND;VALUE=DATE:'+ds(add(d,1)).replace(/-/g,''),fold('SUMMARY:No school – '+t(sc.label)),'TRANSP:TRANSPARENT','END:VEVENT')}
+  for(const {a,p} of itemsOn(s)){
+   if(p.skip||(only&&a.id!==only))continue;
+   const desc=[a.place&&('Where: '+a.place),p.drop&&((a.oneDriver?'With: ':'Drop-off: ')+p.drop),!a.oneDriver&&p.pick&&('Pick-up: '+p.pick),p.note&&('Note: '+p.note)].filter(Boolean).join('\n');
+   L.push('BEGIN:VEVENT','UID:'+t(a.id)+'-'+c+'@felix','DTSTAMP:'+stamp,'DTSTART:'+c+'T'+a.start.replace(':','')+'00','DTEND:'+c+'T'+a.end.replace(':','')+'00',fold('SUMMARY:Felix – '+t(a.name)));
+   if(a.place)L.push(fold('LOCATION:'+t(a.place)));
+   if(desc)L.push(fold('DESCRIPTION:'+t(desc)));
+   L.push('END:VEVENT');
+  }
+ }
+ L.push('END:VCALENDAR');return L.join('\r\n');
+}
+async function saveIcs(only){
+ const a=only&&acts.find(x=>x.id===only);
+ const name=a?'Felix-'+a.name.replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.ics':'Felix-schedule.ics';
+ try{await dl.save({filename:name,data:new Blob([buildIcs(only)],{type:'text/calendar'})});$('#banner').textContent=''}catch(err){if(err?.code!=='declined')$('#banner').textContent='The calendar file was not saved.'}
+}
+(async()=>{dl={save:async({filename,data})=>{const file=new File([data],filename,{type:'text/calendar'});if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:filename})}catch(e){throw{code:e&&e.name==='AbortError'?'declined':'failed'}}return}const u=URL.createObjectURL(file),a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),8000)}};$('#ics').hidden=false;$('#icsHelp').hidden=false;
+ $('#ics').onclick=()=>saveIcs(null);if(view==='activities')render()})();
+
+route();
+$('#banner').textContent='Loading the shared schedule…';
+const timer=setTimeout(()=>{if(!ready)$('#banner').textContent='Still connecting. The school calendar is shown; activities appear once the shared schedule loads.'},10000);
+(async()=>{
+ db=await window.famReady;
+ if(!db){clearTimeout(timer);$('#banner').textContent='The app is not connected to its database yet — see SETUP.md. The school calendar is shown below.';return}
+ db.collection('activities').onSnapshot(sn=>{acts=sn.docs.map(d=>({id:d.id,...d.data()}));ready=true;clearTimeout(timer);$('#banner').textContent='';if(!acts.length&&!sn.fromCache)offerSeed();render()},err=>{$('#banner').textContent='Could not load activities: '+(err.message||err)});
+ db.collection('plans').onSnapshot(sn=>{const o={};sn.docs.forEach(d=>o[d.id]=d.data());plans=o;if(view!=='activities')render()},()=>{});
+ db.doc('settings/main').onSnapshot(sn=>{if(sn.exists){const dd=sn.data(),p=dd.parents;if(Array.isArray(p)&&p.length===2)parents=p.map(String);if(view!=='activities'||!editing)render()}},()=>{});
+})();
+}
+</script>
+<style>
+#gate{position:fixed;inset:0;z-index:20;background:var(--blue);color:#fff;display:grid;place-items:center;padding:24px}
+#gate[hidden]{display:none}
+#gate form{background:var(--bg);color:var(--ink);width:min(100%,380px);margin:0}
+#gate h2{font-size:30px}
+#gate img{width:72px;height:72px;border-radius:50%;object-fit:cover;border:3px solid var(--sun)}
+</style>
+<div id="gate" hidden>
+ <form id="gf">
+  <img src="img/felix.jpg" alt="">
+  <h2>Felix's schedule</h2>
+  <p class="hint" style="margin:0">Sign in with the email and password set up for your family.</p>
+  <label>Email<input type="email" id="ge" autocomplete="username" required></label>
+  <label>Password<input type="password" id="gp" autocomplete="current-password" required></label>
+  <button type="submit" class="primary" id="gb">Sign in</button>
+  <span class="hint" id="gm"></span>
+ </form>
+</div>
+<script type="module">
+import {firebaseConfig,familyEmails} from './firebase-config.js';
+const $=s=>document.querySelector(s);
+if(!firebaseConfig||String(firebaseConfig.apiKey||'').includes('PASTE')){window.famResolve(null)}
+else{
+ const V='10.12.2',B=`https://www.gstatic.com/firebasejs/${V}/`;
+ const {initializeApp}=await import(B+'firebase-app.js');
+ const {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,setPersistence,browserLocalPersistence}=await import(B+'firebase-auth.js');
+ const F=await import(B+'firebase-firestore.js');
+ const app=initializeApp(firebaseConfig);
+ const auth=getAuth(app);await setPersistence(auth,browserLocalPersistence);
+ let fs;try{fs=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){fs=F.getFirestore(app)}
+ // Firestore cannot store arrays inside arrays: wrap them on the way in, unwrap on the way out.
+ const enc=v=>Array.isArray(v)?v.map(x=>Array.isArray(x)?{_a:enc(x)}:enc(x)):(v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,enc(x)])):v);
+ const dec=v=>Array.isArray(v)?v.map(dec):(v&&typeof v==='object'?('_a' in v&&Object.keys(v).length===1?dec(v._a):Object.fromEntries(Object.entries(v).map(([k,x])=>[k,dec(x)]))):v);
+ const adapter={
+  collection:n=>({onSnapshot:(cb,er)=>F.onSnapshot(F.collection(fs,n),{includeMetadataChanges:false},s=>cb({fromCache:s.metadata.fromCache,docs:s.docs.map(d=>({id:d.id,data:()=>dec(d.data())}))}),er)}),
+  doc:p=>{const r=F.doc(fs,p);return{set:o=>F.setDoc(r,enc(o)),update:o=>F.updateDoc(r,enc(o)),delete:()=>F.deleteDoc(r),onSnapshot:(cb,er)=>F.onSnapshot(r,s=>cb({exists:s.exists(),data:()=>dec(s.data())}),er)}}
+ };
+ let resolved=false;
+ onAuthStateChanged(auth,u=>{
+  if(u){
+   if(familyEmails&&familyEmails.length&&!familyEmails.map(x=>x.toLowerCase()).includes((u.email||'').toLowerCase())){$('#gm').textContent='This account is not on the family list.';signOut(auth);return}
+   $('#gate').hidden=true;$('#whoami').textContent='Signed in as '+u.email;$('#signout').hidden=false;
+   if(!resolved){resolved=true;window.famResolve(adapter)}
+  }else{$('#gate').hidden=false;$('#ge').focus()}
+ });
+ $('#gf').addEventListener('submit',async e=>{e.preventDefault();$('#gb').disabled=true;$('#gm').textContent='';
+  try{await signInWithEmailAndPassword(auth,$('#ge').value.trim(),$('#gp').value)}catch(err){$('#gm').textContent='Sign-in failed: '+(err.code||err.message||err).toString().replace('auth/','').replace(/-/g,' ')}
+  $('#gb').disabled=false});
+ $('#signout').onclick=async()=>{await signOut(auth);location.reload()};
+}
+</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+</body>
+</html>
