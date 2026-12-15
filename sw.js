@@ -1,5 +1,5 @@
 // Keeps the app opening offline. Data sync is handled by Firebase's own offline cache.
-const V='felix-v4';
+const V='felix-v5';
 const SHELL=['./','./index.html','./manifest.webmanifest','./firebase-config.js','./seed.json','./img/felix.jpg','./img/melody.jpg','./img/jay.jpg','./icons/icon-192.png','./icons/apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))));self.clients.claim()});
